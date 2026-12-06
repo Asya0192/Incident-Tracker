@@ -23,20 +23,22 @@ export default function Login() {
   };
 
   return (
-    <div className="form-container">
-      <h2>Вход в систему</h2>
-      {error && <div className="error">{error}</div>}
-      <form onSubmit={handleLogin}>
-        <div>
-          <label>Email</label>
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        </div>
-        <div>
-          <label>Пароль</label>
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-        </div>
-        <button type="submit">Войти</button>
-      </form>
+    <div className="login-container">
+      <div className="login-box">
+        <h2>Вход в систему</h2>
+        {error && <div className="error-msg">{error}</div>}
+        <form onSubmit={handleLogin}>
+          <div className="form-group">
+            <label>Email</label>
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          </div>
+          <div className="form-group">
+            <label>Пароль</label>
+            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          </div>
+          <button type="submit" className="btn">Войти</button>
+        </form>
+      </div>
     </div>
   );
 }
