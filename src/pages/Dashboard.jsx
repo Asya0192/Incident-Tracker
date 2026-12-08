@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useAuth } from '../context/AuthContext';
 import IncidentCard from '../components/IncidentCard';
+import IncidentModal from '../components/IncidentModal'; // Подключили модалку
 
 const initialIncidents = [
   { id: 1, title: 'Не работает принтер', description: 'Не печатает документы, выдает ошибку.', status: 'new', priority: 'medium', created_at: '2026-11-18' },
@@ -13,6 +14,8 @@ export default function Dashboard() {
   const [incidents, setIncidents] = useState(initialIncidents);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
+  
+  const [isModalOpen, setIsModalOpen] = useState(false); 
 
   const filteredIncidents = useMemo(() => {
     return incidents.filter(inc => {
@@ -36,7 +39,8 @@ export default function Dashboard() {
       <main>
         <div className="dashboard-header">
           <h2>Список инцидентов</h2>
-          <button className="btn">+ Создать инцидент</button>
+          {}
+          <button className="btn" onClick={() => setIsModalOpen(true)}>+ Создать инцидент</button>
         </div>
 
         <div className="filters">
@@ -64,6 +68,13 @@ export default function Dashboard() {
           )}
         </div>
       </main>
+
+      {}
+      <IncidentModal 
+        isOpen={isModalOpen} 
+        onClose={() => setIsModalOpen(false)} 
+        onAdd={(newIncident) => setIncidents([newIncident, ...incidents])} 
+      />
     </div>
   );
 }
