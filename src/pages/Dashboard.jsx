@@ -1,26 +1,39 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import IncidentCard from '../components/IncidentCard';
-import IncidentModal from '../components/IncidentModal'; // Подключили модалку
-
-const initialIncidents = [
-  { id: 1, title: 'Не работает принтер', description: 'Не печатает документы, выдает ошибку.', status: 'new', priority: 'medium', created_at: '2026-11-18' },
-  { id: 2, title: 'Упал сервер', description: 'Сервер не отвечает, сайт недоступен.', status: 'in_progress', priority: 'high', created_at: '2026-11-17' },
-  { id: 3, title: 'Забыл пароль', description: 'Нужно восстановить доступ к почте.', status: 'closed', priority: 'low', created_at: '2026-11-16' },
-];
+import IncidentModal from '../components/IncidentModal';
 
 export default function Dashboard() {
   const { user, logout } = useAuth();
-  const [incidents, setIncidents] = useState(initialIncidents);
+  const [incidents, setIncidents] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
-  
-  const [isModalOpen, setIsModalOpen] = useState(false); 
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  const fetchIncidents = async () => {
+    try {
+      const response = await fetch('http://localhost:5000/api/incidents');
+      const data = await response.json();
+      setIncidents(data);
+      setLoading(false);
+    } catch (error) {
+      console.error('Ошибка при загрузке данных:', error);
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchIncidents();
+  }, []);
 
   const filteredIncidents = useMemo(() => {
     return incidents.filter(inc => {
-      const matchesSearch = inc.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                            inc.description.toLowerCase().includes(searchTerm.toLowerCase());
+      const title = inc.title || '';
+      const desc = inc.description || '';
+      
+      const matchesSearch = title.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                            desc.toLowerCase().includes(searchTerm.toLowerCase());
       const matchesStatus = filterStatus === 'all' || inc.status === filterStatus;
       return matchesSearch && matchesStatus;
     });
@@ -39,7 +52,6 @@ export default function Dashboard() {
       <main>
         <div className="dashboard-header">
           <h2>Список инцидентов</h2>
-          {}
           <button className="btn" onClick={() => setIsModalOpen(true)}>+ Создать инцидент</button>
         </div>
 
@@ -59,7 +71,9 @@ export default function Dashboard() {
         </div>
 
         <div>
-          {filteredIncidents.length === 0 ? (
+          {loading ? (
+            <p style={{textAlign: 'center'}}>Загрузка...</p>
+          ) : filteredIncidents.length === 0 ? (
             <p style={{textAlign: 'center', color: '#666'}}>Инциденты не найдены.</p>
           ) : (
             filteredIncidents.map(inc => (
@@ -69,11 +83,12 @@ export default function Dashboard() {
         </div>
       </main>
 
-      {}
       <IncidentModal 
         isOpen={isModalOpen} 
         onClose={() => setIsModalOpen(false)} 
-        onAdd={(newIncident) => setIncidents([newIncident, ...incidents])} 
+        onAdd={(newIncident) => {
+          setIncidents([newIncident, ...incidents]);
+        }} 
       />
     </div>
   );
