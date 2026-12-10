@@ -5,7 +5,7 @@ import IncidentModal from '../components/IncidentModal';
 
 export default function Dashboard() {
   const { user, logout } = useAuth();
-  const [incidents, setIncidents] = useState([]);
+  const [incidents, setIncidents] = useState([]); // Данные из базы
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -26,6 +26,27 @@ export default function Dashboard() {
   useEffect(() => {
     fetchIncidents();
   }, []);
+
+  const handleAddIncident = async (newIncidentData) => {
+    try {
+      const response = await fetch('http://localhost:5000/api/incidents', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newIncidentData)
+      });
+
+      if (response.ok) {
+        const savedIncident = await response.json();
+        setIncidents([savedIncident, ...incidents]);
+        setIsModalOpen(false);
+      } else {
+        alert('Ошибка при сохранении инцидента');
+      }
+    } catch (error) {
+      console.error('Ошибка:', error);
+      alert('Сервер не отвечает');
+    }
+  };
 
   const filteredIncidents = useMemo(() => {
     return incidents.filter(inc => {
@@ -83,12 +104,11 @@ export default function Dashboard() {
         </div>
       </main>
 
+      {}
       <IncidentModal 
         isOpen={isModalOpen} 
         onClose={() => setIsModalOpen(false)} 
-        onAdd={(newIncident) => {
-          setIncidents([newIncident, ...incidents]);
-        }} 
+        onAdd={handleAddIncident} 
       />
     </div>
   );
