@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export default function Login() {
@@ -9,16 +9,27 @@ export default function Login() {
   const navigate = useNavigate();
   const { login } = useAuth();
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    if (email === 'admin@example.com' && password === '123') {
-      login(email, 'admin');
-      navigate('/dashboard');
-    } else if (email === 'user@example.com' && password === '123') {
-      login(email, 'employee');
-      navigate('/dashboard');
-    } else {
-      setError('Неверный email или пароль');
+    setError('');
+
+    try {
+      const response = await fetch('http://localhost:5000/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        login(data.email, data.role);
+        navigate('/dashboard');
+      } else {
+        setError(data.error || 'Ошибка входа');
+      }
+    } catch (err) {
+      setError('Сервер не отвечает');
     }
   };
 
@@ -38,6 +49,9 @@ export default function Login() {
           </div>
           <button type="submit" className="btn">Войти</button>
         </form>
+        <p style={{ textAlign: 'center', marginTop: '15px', fontSize: '14px' }}>
+          Нет аккаунта? <Link to="/register" style={{ color: '#2563eb' }}>Зарегистрироваться</Link>
+        </p>
       </div>
     </div>
   );
