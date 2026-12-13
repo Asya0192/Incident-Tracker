@@ -5,7 +5,7 @@ import IncidentModal from '../components/IncidentModal';
 
 export default function Dashboard() {
   const { user, logout } = useAuth();
-  const [incidents, setIncidents] = useState([]); // Данные из базы
+  const [incidents, setIncidents] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -45,6 +45,26 @@ export default function Dashboard() {
     } catch (error) {
       console.error('Ошибка:', error);
       alert('Сервер не отвечает');
+    }
+  };
+
+  const handleStatusChange = async (incidentId, newStatus) => {
+    try {
+      const response = await fetch(`http://localhost:5000/api/incidents/${incidentId}/status`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus })
+      });
+
+      if (response.ok) {
+        setIncidents(incidents.map(inc => 
+          inc.id === incidentId ? { ...inc, status: newStatus } : inc
+        ));
+      } else {
+        alert('Ошибка при обновлении статуса');
+      }
+    } catch (error) {
+      console.error(error);
     }
   };
 
@@ -98,13 +118,17 @@ export default function Dashboard() {
             <p style={{textAlign: 'center', color: '#666'}}>Инциденты не найдены.</p>
           ) : (
             filteredIncidents.map(inc => (
-              <IncidentCard key={inc.id} incident={inc} />
+              <IncidentCard 
+                key={inc.id} 
+                incident={inc} 
+                isAdmin={user?.role === 'admin'} 
+                onStatusChange={handleStatusChange} 
+              />
             ))
           )}
         </div>
       </main>
 
-      {}
       <IncidentModal 
         isOpen={isModalOpen} 
         onClose={() => setIsModalOpen(false)} 

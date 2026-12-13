@@ -1,6 +1,6 @@
 import React from 'react';
 
-export default function IncidentCard({ incident }) {
+export default function IncidentCard({ incident, isAdmin, onStatusChange }) {
   const statusClass = `status-badge status-${incident.status}`;
   const statusText = incident.status === 'new' ? 'Новый' : incident.status === 'in_progress' ? 'В работе' : 'Закрыт';
   
@@ -11,7 +11,21 @@ export default function IncidentCard({ incident }) {
     <div className="card">
       <div className="card-header">
         <h3 className="card-title">{incident.title}</h3>
-        <span className={statusClass}>{statusText}</span>
+        
+        {}
+        {isAdmin ? (
+          <select 
+            value={incident.status} 
+            onChange={(e) => onStatusChange(incident.id, e.target.value)}
+            style={{ padding: '5px', borderRadius: '5px', border: '1px solid #ccc' }}
+          >
+            <option value="new">Новый</option>
+            <option value="in_progress">В работе</option>
+            <option value="closed">Закрыт</option>
+          </select>
+        ) : (
+          <span className={statusClass}>{statusText}</span>
+        )}
       </div>
       <p className="card-desc">{incident.description}</p>
       <div className="card-footer">

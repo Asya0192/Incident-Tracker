@@ -59,11 +59,9 @@ app.post('/api/incidents', (req, res) => {
 
 app.post('/api/register', (req, res) => {
   const { name, email, password, role } = req.body;
-
   if (!name || !email || !password || !role) {
     return res.status(400).json({ error: 'Все поля обязательны' });
   }
-
   const sql = 'INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)';
   db.query(sql, [name, email, password, role], (err, result) => {
     if (err) {
@@ -79,7 +77,6 @@ app.post('/api/register', (req, res) => {
 
 app.post('/api/login', (req, res) => {
   const { email, password } = req.body;
-
   const sql = 'SELECT * FROM users WHERE email = ? AND password = ?';
   db.query(sql, [email, password], (err, results) => {
     if (err) {
@@ -89,9 +86,29 @@ app.post('/api/login', (req, res) => {
     if (results.length === 0) {
       return res.status(401).json({ error: 'Неверный email или пароль' });
     }
-    
     const user = results[0];
     res.json({ id: user.id, name: user.name, email: user.email, role: user.role });
+  });
+});
+
+app.put('/api/incidents/:id/status', (req, res) => {
+  const { id } = req.params;
+  const { status } = req.body;
+
+  if (!['new', 'in_progress', 'closed'].includes(status)) {
+    return res.status(400).json({ error: 'Недопустимый статус' });
+  }
+
+  const sql = 'UPDATE incidents SET status = ? WHERE id = ?';
+  db.query(sql, [status, id], (err, result) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).json({ error: 'Ошибка при обновлении статуса' });
+    }
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: 'Инцидент не найден' });
+    }
+    res.json({ message: 'Статус обновлен', id, status });
   });
 });
 
